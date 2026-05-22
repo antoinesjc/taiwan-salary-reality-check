@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taiwan Salary Reality Check — Bubble Tea Island</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #41754e;
+    --green-dark: #2e5337;
+    --green-light: #c9e4d0;
+    --sand: #eec399;
+    --sand-light: #ffe8d2;
+    --brown: #856e57;
+    --blue-light: #cfdfff;
+    --bg: #faf8f5;
+    --surface: #ffffff;
+    --border: rgba(133,110,87,0.18);
+    --text: #1e1a16;
+    --text-muted: #7a6a5a;
+    --text-faint: #b0a090;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  .page-header {
+    background: var(--green);
+    padding: 2.5rem 2rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .page-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 30% 50%, rgba(238,195,153,0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 50%, rgba(201,228,208,0.12) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .header-eyebrow { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(238,195,153,0.8); margin-bottom: 0.75rem; }
+  .header-title { font-family: 'Lora', Georgia, serif; font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 500; color: #fff; line-height: 1.2; margin-bottom: 0.75rem; }
+  .header-title em { color: var(--sand); font-style: italic; }
+  .header-sub { font-size: 14px; color: rgba(255,255,255,0.7); max-width: 480px; margin: 0 auto; line-height: 1.6; }
+
+  .container { max-width: 680px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+
+  .section-label { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-faint); margin-bottom: 6px; font-weight: 500; }
+
+  .inputs-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.25rem; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 500px) {
+    .grid2 { grid-template-columns: 1fr; }
+    .grid3 { grid-template-columns: 1fr 1fr; }
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+
+  select {
+    background: var(--bg); color: var(--text); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 10px 14px; font-size: 14px;
+    font-family: 'DM Sans', sans-serif; appearance: none; cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23856e57' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center;
+    padding-right: 36px; transition: border-color 0.15s;
+  }
+  select:focus { outline: none; border-color: var(--green); }
+
+  .metric-card { background: var(--bg); border-radius: var(--radius-sm); padding: 1rem; border: 1px solid var(--border); }
+  .metric-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; letter-spacing: 0.02em; }
+  .metric-value { font-family: 'Lora', serif; font-size: 1.4rem; font-weight: 500; color: var(--text); line-height: 1.1; }
+  .metric-sub { font-size: 11px; color: var(--text-faint); margin-top: 3px; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .bar-label { font-size: 12px; color: var(--text-muted); width: 120px; flex-shrink: 0; }
+  .bar-track { flex: 1; background: var(--bg); border-radius: 6px; height: 8px; overflow: hidden; border: 1px solid var(--border); }
+  .bar-fill { height: 100%; border-radius: 6px; transition: width 0.4s cubic-bezier(0.4,0,0.2,1); }
+  .bar-val { font-size: 12px; font-weight: 500; color: var(--text); min-width: 80px; text-align: right; font-family: 'Lora', serif; }
+
+  .verdict { border-radius: var(--radius); padding: 1.25rem 1.5rem; border: 1px solid; margin-bottom: 1rem; }
+  .verdict.good { background: var(--green-light); border-color: var(--green); }
+  .verdict.okay { background: var(--sand-light); border-color: var(--sand); }
+  .verdict.tough { background: #fde8e8; border-color: #d4807a; }
+  .verdict-title { font-family: 'Lora', serif; font-size: 15px; font-weight: 500; margin-bottom: 6px; }
+  .verdict.good .verdict-title { color: #1a3d22; }
+  .verdict.okay .verdict-title { color: #6b3e10; }
+  .verdict.tough .verdict-title { color: #6b1a1a; }
+  .verdict-text { font-size: 13px; line-height: 1.65; }
+  .verdict.good .verdict-text { color: #2a5e33; }
+  .verdict.okay .verdict-text { color: #7a4a1a; }
+  .verdict.tough .verdict-text { color: #7a2222; }
+
+  .tags-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { display: inline-flex; align-items: flex-start; gap: 5px; font-size: 12px; padding: 5px 10px; border-radius: 6px; line-height: 1.5; }
+  .tag-warn { background: var(--sand-light); color: #7a4010; border: 1px solid rgba(238,195,153,0.6); }
+  .tag-ok { background: var(--green-light); color: #1a3d22; border: 1px solid rgba(65,117,78,0.25); }
+  .tag-icon { flex-shrink: 0; margin-top: 1px; font-size: 11px; }
+
+  .city-note { font-size: 12px; color: var(--text-muted); background: var(--blue-light); border-radius: var(--radius-sm); padding: 8px 12px; margin-bottom: 1rem; line-height: 1.5; border: 1px solid rgba(100,130,200,0.2); }
+
+  .cta-block { background: var(--green); border-radius: var(--radius); padding: 1.75rem 1.5rem; text-align: center; position: relative; overflow: hidden; }
+  .cta-block::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 80% 20%, rgba(238,195,153,0.18) 0%, transparent 50%); pointer-events: none; }
+  .cta-heading { font-family: 'Lora', serif; font-size: 1.15rem; color: #fff; margin-bottom: 0.5rem; font-style: italic; }
+  .cta-block p { font-size: 13px; color: rgba(255,255,255,0.7); margin-bottom: 1rem; line-height: 1.6; max-width: 420px; margin-left: auto; margin-right: auto; }
+  .cta-btn { display: inline-block; background: var(--sand); color: var(--green-dark); border: none; border-radius: var(--radius-sm); padding: 12px 28px; font-size: 14px; font-weight: 500; font-family: 'DM Sans', sans-serif; cursor: pointer; text-decoration: none; transition: background 0.15s, transform 0.1s; }
+  .cta-btn:hover { background: #f5d4ae; transform: translateY(-1px); }
+  .cta-btn:active { transform: translateY(0); }
+
+  .range-note { font-size: 11px; color: var(--text-faint); margin-top: 1rem; text-align: center; font-style: italic; }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="header-eyebrow">Bubble Tea Island</div>
+  <h1 class="header-title">Taiwan salary <em>reality check</em></h1>
+  <p class="header-sub">Not what the job boards say — what you'll actually take home, and what it buys you.</p>
+</div>
+
+<div class="container">
+
+  <div class="inputs-card">
+    <div class="grid2">
+      <div class="field">
+        <div class="section-label">Your field</div>
+        <select id="industry">
+          <option value="tech">Technology / software</option>
+          <option value="semi">Semiconductors / hardware</option>
+          <option value="finance">Finance & insurance</option>
+          <option value="sales">Sales / business development</option>
+          <option value="marketing">Marketing / comms</option>
+          <option value="design">Design / creative</option>
+          <option value="education">Education / teaching</option>
+          <option value="healthcare">Healthcare</option>
+          <option value="logistics">Logistics / supply chain</option>
+          <option value="manufacturing">Manufacturing</option>
+          <option value="hospitality">Hospitality / F&B</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="section-label">Experience level</div>
+        <select id="experience">
+          <option value="entry">Entry level (0–2 yrs)</option>
+          <option value="mid" selected>Mid-level (3–6 yrs)</option>
+          <option value="senior">Senior (7–12 yrs)</option>
+          <option value="exec">Executive / director</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="section-label">Hire type</div>
+        <select id="hiretype">
+          <option value="local">Local hire (Taiwan contract)</option>
+          <option value="expat">Expat package (foreign company)</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="section-label">City</div>
+        <select id="city">
+          <option value="taipei">Taipei / New Taipei</option>
+          <option value="hsinchu">Hsinchu</option>
+          <option value="taoyuan">Taoyuan</option>
+          <option value="taichung">Taichung</option>
+          <option value="tainan">Tainan / Kaohsiung</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div id="city-note" class="city-note"></div>
+
+  <div class="section-label" style="margin-bottom: 8px;">Your estimated monthly picture</div>
+  <div class="grid3" style="margin-bottom: 1rem;">
+    <div class="metric-card">
+      <div class="metric-label">Gross salary</div>
+      <div class="metric-value" id="gross">—</div>
+      <div class="metric-sub" id="gross-usd">—</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Take-home (est.)</div>
+      <div class="metric-value" id="takehome">—</div>
+      <div class="metric-sub">after tax & NHI</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">vs. Taiwan median</div>
+      <div class="metric-value" id="vsmedian" style="font-size:1.2rem;">—</div>
+      <div class="metric-sub">NT$37,274/mo median</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-label" style="margin-bottom: 10px;">What that buys you in <span id="city-label">Taipei</span></div>
+    <div id="bars"></div>
+    <div class="range-note" id="salary-range-note"></div>
+  </div>
+
+  <div class="verdict" id="verdict">
+    <div class="verdict-title" id="verdict-title"></div>
+    <div class="verdict-text" id="verdict-text"></div>
+  </div>
+
+  <div class="card">
+    <div class="section-label" style="margin-bottom: 10px;">Things they won't put in the job offer</div>
+    <div class="tags-wrap" id="warnings"></div>
+  </div>
+
+  <div class="cta-block">
+    <div class="cta-heading">Want a straight answer about your specific situation?</div>
+    <p>Write me a few lines about your background, your plan, and your questions. I'll read it, think it through, and send you back a honest written assessment — what works, what doesn't, and what to do next. No call, no scheduling. You get a real answer in your inbox.</p>
+    <a class="cta-btn" href="https://www.bubbleteaisland.com/tell-me-about-your-situation" target="_blank">See how it works →</a>
+  </div>
+
+  <p style="text-align:center; font-size:11px; color: var(--text-faint); margin-top: 1.5rem; line-height: 1.6;">
+    Salary data based on Taiwan DGBAS 2024 official statistics, OCAC regional medians & cross-referenced industry sources.<br>
+    Tax calculation uses 2025 progressive brackets. City multipliers anchored to DGBAS regional median data. Estimates only.
+  </p>
+
+</div>
+
+<script>
+// Base salary ranges (Taipei baseline, local hire, TWD/month)
+const DATA = {
+  tech:         { entry:[45000,55000], mid:[60000,80000], senior:[85000,120000], exec:[130000,200000] },
+  semi:         { entry:[50000,65000], mid:[75000,105000], senior:[105000,155000], exec:[155000,260000] },
+  finance:      { entry:[42000,55000], mid:[62000,92000], senior:[92000,145000], exec:[145000,230000] },
+  sales:        { entry:[38000,50000], mid:[55000,80000], senior:[80000,120000], exec:[120000,190000] },
+  marketing:    { entry:[35000,45000], mid:[45000,65000], senior:[65000,95000], exec:[90000,145000] },
+  design:       { entry:[33000,43000], mid:[42000,62000], senior:[60000,90000], exec:[80000,130000] },
+  education:    { entry:[32000,42000], mid:[38000,55000], senior:[50000,70000], exec:[65000,90000] },
+  healthcare:   { entry:[40000,52000], mid:[52000,72000], senior:[70000,105000], exec:[105000,165000] },
+  logistics:    { entry:[34000,44000], mid:[44000,62000], senior:[62000,90000], exec:[90000,140000] },
+  manufacturing:{ entry:[32000,42000], mid:[40000,58000], senior:[55000,80000], exec:[80000,120000] },
+  hospitality:  { entry:[27500,35000], mid:[33000,45000], senior:[42000,60000], exec:[60000,90000] },
+};
+
+// City salary multipliers anchored to DGBAS 2024 regional medians
+// Hsinchu City: NT$902k/yr, Hsinchu County: NT$736k, Taipei: NT$735k, Taoyuan: NT$616k
+// Taichung/Tainan/Kaohsiung: estimated ~NT$480-520k based on national median of NT$546k
+const CITY = {
+  taipei:   { mul:1.00, costMul:1.00, rent:[18000,28000], food:12000, transport:2500, label:'Taipei / New Taipei',
+              note:'Taipei is the benchmark. Widest range of foreign-friendly employers, but housing costs eat a real share of take-home.' },
+  hsinchu:  { mul:1.18, costMul:0.88, rent:[12000,20000], food:10000, transport:2000, label:'Hsinchu',
+              note:'Hsinchu has the highest median salary in Taiwan (NT$902k/yr) — driven almost entirely by the semiconductor cluster. Salaries here are genuinely higher, but the city itself is smaller and less cosmopolitan.' },
+  taoyuan:  { mul:0.84, costMul:0.88, rent:[12000,18000], food:10000, transport:2000, label:'Taoyuan',
+              note:'Taoyuan sits between Taipei and Hsinchu economically. Lower cost, lower salary. Good logistics and manufacturing presence — less so for white-collar expat roles.' },
+  taichung: { mul:0.78, costMul:0.78, rent:[10000,16000], food:9000, transport:2000, label:'Taichung',
+              note:'Taichung offers a noticeably lower cost of living, but salaries drop in parallel. The gap narrows for manufacturing and engineering roles. A comfortable life on less, if you find the right role.' },
+  tainan:   { mul:0.72, costMul:0.72, rent:[8000,13000], food:8000, transport:1800, label:'Tainan / Kaohsiung',
+              note:'The south has the lowest salaries of the major cities — but also the lowest cost of living. TSMC\'s Tainan fab expansion is gradually pushing engineering salaries up, but most expat-relevant roles remain sparse here.' },
+};
+
+const WARNINGS = {
+  local: [
+    { text:'Local hire salaries are 20–40% below expat packages for the same role', warn:true },
+    { text:'Year-end bonus (1–3 months) is common but never guaranteed in your contract', warn:true },
+    { text:'National Health Insurance covers you from day 1 of employment', warn:false },
+    { text:'Overtime culture is real — especially in tech, finance, and manufacturing', warn:true },
+    { text:'Employer contributes 6% of salary to your personal pension account', warn:false },
+    { text:'Career ceiling is real — senior roles often go to Taiwanese candidates first', warn:true },
+  ],
+  expat: [
+    { text:'Expat packages often include housing allowance — confirm this explicitly upfront', warn:false },
+    { text:'"Local hire by foreign company" often pays less than equivalent HQ roles', warn:true },
+    { text:'Tax residency kicks in at 183 days — progressive rates apply from there', warn:true },
+    { text:'No US–Taiwan tax treaty — US citizens may face double taxation complexity', warn:true },
+    { text:'NHI coverage may have a waiting period of several months for new arrivals', warn:true },
+    { text:'Employer contributes 6% of salary to your personal pension account', warn:false },
+  ],
+};
+
+function calcTax(gross) {
+  const annual = gross * 12;
+  const brackets = [[560000,0.05],[1260000,0.12],[2520000,0.20],[4720000,0.30],[Infinity,0.40]];
+  let tax = 0, prev = 0;
+  for (const [top, rate] of brackets) {
+    if (annual <= prev) break;
+    tax += (Math.min(annual, top) - prev) * rate;
+    prev = top;
+  }
+  const nhi = gross * 0.0517 * 0.3;
+  const labor = Math.min(gross, 45800) * 0.01;
+  return Math.round((tax / 12) + nhi + labor);
+}
+
+function fmt(n) { return 'NT$' + Math.round(n).toLocaleString(); }
+function fmtUSD(n) { return '≈ US$' + Math.round(n / 30.5).toLocaleString(); }
+
+function update() {
+  const ind = document.getElementById('industry').value;
+  const exp = document.getElementById('experience').value;
+  const hire = document.getElementById('hiretype').value;
+  const cityKey = document.getElementById('city').value;
+  const city = CITY[cityKey];
+
+  const [loBase, hiBase] = DATA[ind][exp];
+  const expatMul = hire === 'expat' ? 1.25 : 1.0;
+  const lo = Math.round(loBase * city.mul * expatMul);
+  const hi = Math.round(hiBase * city.mul * expatMul);
+  const mid = Math.round((lo + hi) / 2);
+
+  const deductions = calcTax(mid);
+  const net = mid - deductions;
+  const median = 37274;
+  const pct = Math.round(((mid - median) / median) * 100);
+
+  document.getElementById('gross').textContent = fmt(mid);
+  document.getElementById('gross-usd').textContent = fmtUSD(mid);
+  document.getElementById('takehome').textContent = fmt(net);
+  document.getElementById('salary-range-note').textContent =
+    'Typical range for this profile: ' + fmt(lo) + ' – ' + fmt(hi) + '/mo gross';
+  document.getElementById('city-label').textContent = city.label;
+  document.getElementById('city-note').textContent = city.note;
+
+  const vmEl = document.getElementById('vsmedian');
+  vmEl.textContent = (pct >= 0 ? '+' : '') + pct + '%';
+  vmEl.style.color = pct >= 20 ? '#41754e' : pct >= 0 ? '#b87333' : '#c0392b';
+
+  const rentMid = Math.round((city.rent[0] + city.rent[1]) / 2);
+  const expenses = rentMid + city.food + city.transport;
+  const surplus = net - expenses;
+  const maxBar = Math.max(net + 2000, rentMid + 10000);
+
+  document.getElementById('bars').innerHTML = [
+    { label:'Take-home', val:net, color:'#41754e' },
+    { label:'Rent (1BR est.)', val:rentMid, color:'#856e57' },
+    { label:'Food & dining', val:city.food, color:'#eec399' },
+    { label:'Transport', val:city.transport, color:'#cfdfff' },
+    { label:surplus >= 0 ? 'Leftover' : 'Shortfall', val:Math.abs(surplus), color:surplus >= 0 ? '#c9e4d0' : '#f5c6c6' },
+  ].map(b => `
+    <div class="bar-row">
+      <div class="bar-label">${b.label}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100,Math.round(b.val/maxBar*100))}%;background:${b.color};"></div></div>
+      <div class="bar-val">${fmt(b.val)}</div>
+    </div>
+  `).join('');
+
+  const savingsRate = Math.max(0, Math.round((surplus / net) * 100));
+  const vEl = document.getElementById('verdict');
+  const vTitle = document.getElementById('verdict-title');
+  const vText = document.getElementById('verdict-text');
+  vEl.className = 'verdict';
+
+  if (savingsRate >= 20) {
+    vEl.classList.add('good');
+    vTitle.textContent = 'You can build savings — but lifestyle will determine it';
+    vText.textContent = `At this level you could realistically set aside around ${savingsRate}% of take-home after core expenses in ${city.label}. That said, social life, flights home, and lifestyle creep eat into that quickly. Liveable and stable — not lavish.`;
+  } else if (surplus > 0) {
+    vEl.classList.add('okay');
+    vTitle.textContent = 'Comfortable, but not much cushion';
+    vText.textContent = `You'll cover your basics in ${city.label} with a small buffer (around ${fmt(surplus)}/mo). A flight home, a medical expense, or a bad month could stress the budget. If you're arriving with savings behind you, manageable. If you're counting on saving from day one, trickier.`;
+  } else {
+    vEl.classList.add('tough');
+    vTitle.textContent = 'Honest answer: this is a tight situation';
+    vText.textContent = `After basic expenses in ${city.label}, the numbers don't easily add up at this level. That's not a reason not to go — but you should arrive with a financial cushion, a clear plan to earn more within 12–18 months, or a lower-cost city. Don't underestimate the stress of a tight budget on an otherwise exciting move.`;
+  }
+
+  document.getElementById('warnings').innerHTML = WARNINGS[hire].map(w => `
+    <span class="tag ${w.warn ? 'tag-warn' : 'tag-ok'}">
+      <span class="tag-icon">${w.warn ? '⚠' : '✓'}</span>${w.text}
+    </span>
+  `).join('');
+}
+
+['industry','experience','hiretype','city'].forEach(id => {
+  document.getElementById(id).addEventListener('change', update);
+});
+update();
+</script>
+</body>
+</html>
